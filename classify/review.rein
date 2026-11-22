@@ -1,0 +1,37 @@
+import { save } from "./review/save";
+
+interface Input {
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+}
+
+interface Verdict {
+  /** What does the user say about the plan? */
+  choice: "approve" | "change" | "start over";
+}
+
+/**
+ * Show the plan to the user. The user approves it, asks for changes, or
+ * starts over.
+ */
+export default async function review({ folder }: Input) {
+  /** What does the user decide? */
+  const verdict: Verdict = await request(`Run scripts/render.sh
+  ${folder} from this program's folder. It writes
+  \`${folder}/moscow.md\`. Show the user the budget table and the four
+  lists. Ask if they approve the plan, want changes, or want to start
+  over.`);
+
+  switch (verdict.choice) {
+    case "approve":
+      return save(folder=folder);
+    case "change":
+      return `Ask the user what to change. Write the answer to
+      \`${folder}/.moscow/feedback.md\`. Then start moscow-prioritization
+      again for ${folder}. It finds the items and the scope and applies
+      the feedback.`;
+    case "start over":
+      return `Delete \`${folder}/.moscow/\` and \`${folder}/moscow.md\`.
+      Then start moscow-prioritization again with the same items.`;
+  }
+}

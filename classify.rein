@@ -1,0 +1,57 @@
+import { rebalance } from "./classify/rebalance";
+import { review } from "./classify/review";
+
+interface Input {
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+}
+
+interface Check {
+  /** What does `scripts/check-moscow.sh` report? */
+  result: "fits" | "bad table" | "too many musts" | "over capacity";
+}
+
+/**
+ * Put each item in one MoSCoW category with a reason and an effort,
+ * then check the plan against the capacity with a script.
+ */
+export default async function classify({ folder }: Input) {
+  /** Did the subagent fill in every row? */
+  const done: boolean = await request(
+    delegate(model=`use a strong model`, task=`Read
+    \`${folder}/.moscow/scope.md\` and \`${folder}/.moscow/items.tsv\`.
+    If \`${folder}/.moscow/feedback.md\` exists, keep each category and
+    change only what the feedback asks, then delete the feedback file.
+    Otherwise fill in each row: the
+    category (must, should, could or wont), the effort in the unit of
+    the scope when it is \`-\`, and a reason of one sentence. must:
+    without it the goal fails, or it is illegal or unsafe, and no
+    workaround exists. should: important, but a workaround exists or it
+    can wait one time box. could: small gain, the first to drop. wont:
+    out of this time box. Value alone never makes an item must. Answer
+    yes when no row has \`-\` as its category, effort or reason.`),
+  );
+
+  if (!done) {
+    return askUser(question=`The items in ${folder}/.moscow/items.tsv
+    were not classified. Classify them again, or stop?`);
+  }
+
+  /** Does the plan fit the capacity? */
+  const check: Check = await request(`Run scripts/check-moscow.sh
+  ${folder} from this program's folder. When it reports "bad table",
+  fix each row it names and run it again, at most three times. Answer
+  result with the last line it prints.`);
+
+  switch (check.result) {
+    case "fits":
+      return review(folder=folder);
+    case "too many musts":
+      return rebalance(folder=folder, limit=`must`);
+    case "over capacity":
+      return rebalance(folder=folder, limit=`capacity`);
+    case "bad table":
+      return askUser(question=`${folder}/.moscow/items.tsv still fails
+      scripts/check-moscow.sh. Fix it by hand, or classify again?`);
+  }
+}

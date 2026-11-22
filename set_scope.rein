@@ -1,0 +1,48 @@
+import { classify } from "./classify";
+
+interface Input {
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+}
+
+interface Scope {
+  /** Did the user give the goal of the time box? */
+  goal: boolean;
+  /** Did the user give the capacity as one number? */
+  capacity: boolean;
+  /** Did `scripts/write-scope.sh` write `.moscow/scope.md`? */
+  written: boolean;
+}
+
+/**
+ * Agree the scope with the user: the goal, the time box, the capacity
+ * and the effort unit. MoSCoW has no meaning without them.
+ */
+export default async function set_scope({ folder }: Input) {
+  /** What did the user give for the scope? */
+  const scope: Scope = await request(`Ask the user, in one message:
+  the goal that this time box must reach; the time box (a date, a
+  sprint or a release); the capacity of the team in the time box as
+  one number; the effort unit (points, days or hours); and, if they
+  want, a Must limit other than 60 percent. Then run
+  scripts/write-scope.sh ${folder} with the answers, from this
+  program's folder. Use \`-\` for an answer the user did not give.
+  Answer goal, capacity and written.`);
+
+  if (!scope.goal) {
+    return askUser(question=`What must this time box reach? A Must is
+    an item without which that goal fails.`);
+  }
+
+  if (!scope.capacity) {
+    return askUser(question=`How much effort can the team deliver in
+    this time box, as one number in your effort unit?`);
+  }
+
+  if (!scope.written) {
+    return askUser(question=`scripts/write-scope.sh did not write the
+    scope for ${folder}. What went wrong?`);
+  }
+
+  return classify(folder=folder);
+}

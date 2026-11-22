@@ -1,0 +1,47 @@
+import { set_scope } from "./set_scope";
+
+interface Input {
+  /** Where the items to prioritize are. */
+  items: string;
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+}
+
+interface Collected {
+  /** Did you write `.moscow/items.tsv` in the folder? */
+  written: boolean;
+  /** How many items does the file hold? */
+  count: "none" | "one" | "two or more";
+}
+
+/**
+ * Read the items from their source and write them as one table, one
+ * item per row.
+ */
+export default async function collect_items({ items, folder }: Input) {
+  /** Are the items in the table? */
+  const found: Collected = await request(`Read the items from ${items}.
+  Run scripts/new-items.sh ${folder} from this program's folder. It
+  writes the header of \`.moscow/items.tsv\`. Add one row per item, with
+  tabs between the fields: a short id, \`-\` as the category, the effort
+  if the source gives one or \`-\`, the item in one line, its link or
+  \`-\`, and \`-\` as the reason. Join exact duplicates. Answer written
+  and count.`);
+
+  if (!found.written) {
+    return askUser(question=`I could not read the items from ${items}.
+    Where are they, or can you paste them?`);
+  }
+
+  if (found.count == "none") {
+    return askUser(question=`I found no items in ${items}. Where are
+    the items to prioritize?`);
+  }
+
+  if (found.count == "one") {
+    return `There is only one item in ${items}, so there is nothing to
+    prioritize. Tell the user. Delete \`.moscow/\` in ${folder}.`;
+  }
+
+  return set_scope(folder=folder);
+}

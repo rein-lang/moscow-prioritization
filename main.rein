@@ -1,0 +1,38 @@
+import { classify } from "./classify";
+import { collect_items } from "./collect_items";
+import { set_scope } from "./set_scope";
+
+interface Input {
+  /**
+   * Where the items to prioritize are: a file, a link, an issue tracker
+   * query, or a list in plain words.
+   */
+  items: string;
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+}
+
+interface Progress {
+  /** Which work files does `.moscow/` hold from an earlier run? */
+  state: "none" | "items" | "items and scope";
+}
+
+/**
+ * Prioritize a list of items with MoSCoW: Must, Should, Could and
+ * Won't have this time, inside one time box and one capacity.
+ */
+export default async function main({ items, folder }: Input) {
+  /** How far did an earlier run get? */
+  const progress: Progress = await request(`Run scripts/resume.sh
+  ${folder} from this program's folder. Answer state with the line it
+  prints.`);
+
+  switch (progress.state) {
+    case "items and scope":
+      return classify(folder=folder);
+    case "items":
+      return set_scope(folder=folder);
+    case "none":
+      return collect_items(items=items, folder=folder);
+  }
+}

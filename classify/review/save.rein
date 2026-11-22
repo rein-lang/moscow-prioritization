@@ -1,0 +1,36 @@
+interface Input {
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+}
+
+interface Labels {
+  /** Do the items have links to a tracker that takes labels? */
+  linked: boolean;
+  /** Does the user want the categories added as labels there? */
+  wanted: boolean;
+}
+
+/**
+ * Keep the approved plan. Add the categories as labels in the tracker
+ * when the user wants that.
+ */
+export default async function save({ folder }: Input) {
+  /** Can and should the categories go to the tracker? */
+  const labels: Labels = await request(`Read the link column of
+  \`${folder}/.moscow/items.tsv\`. If the items link to an issue
+  tracker, ask the user if they want each item labelled must, should,
+  could or wont there. Answer linked and wanted.`);
+
+  if (labels.linked && labels.wanted) {
+    return `Add the label of its category to each linked item in the
+    tracker: must, should, could or wont. Remove an older label of
+    another category. Then move \`${folder}/.moscow/items.tsv\` to
+    \`${folder}/moscow.tsv\` and delete \`${folder}/.moscow/\`. Show the
+    user \`${folder}/moscow.md\` and how many items got a label.`;
+  }
+
+  return `The plan is approved. Move \`${folder}/.moscow/items.tsv\` to
+  \`${folder}/moscow.tsv\` and delete \`${folder}/.moscow/\`. Show the
+  user \`${folder}/moscow.md\`. To prioritize again later, move
+  \`moscow.tsv\` back to \`.moscow/items.tsv\` and start the program.`;
+}

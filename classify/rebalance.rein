@@ -1,0 +1,42 @@
+import { review } from "./review";
+
+interface Input {
+  /** The path of the folder that gets `moscow.md`. */
+  folder: string;
+  /** Which limit the plan breaks: `must` or `capacity`. */
+  limit: string;
+}
+
+interface Rebalance {
+  /** Did the user pick the items to move down? */
+  picked: boolean;
+  /** Does `scripts/check-moscow.sh` report "fits" now? */
+  fits: boolean;
+}
+
+/**
+ * The plan breaks a limit. Let the user pick the items to move down a
+ * category, then check the plan again.
+ */
+export default async function rebalance({ folder, limit }: Input) {
+  /** Does the plan fit after the user's picks? */
+  const fixed: Rebalance = await request(`Run scripts/check-moscow.sh
+  ${folder} from this program's folder and show the user what it
+  prints. The plan breaks the ${limit} limit. Show the items of the
+  highest categories with their effort and reason. Ask the user which
+  items to move down one category, or out to wont. Change those rows in
+  \`${folder}/.moscow/items.tsv\` and add "moved down by the user" to
+  each reason. Run the script again. Answer picked and fits.`);
+
+  if (!fixed.picked) {
+    return askUser(question=`The plan for ${folder} breaks the ${limit}
+    limit. Which items move down, or do you raise the capacity?`);
+  }
+
+  if (!fixed.fits) {
+    return askUser(question=`The plan for ${folder} still breaks a
+    limit. Move more items down, or raise the capacity?`);
+  }
+
+  return review(folder=folder);
+}
