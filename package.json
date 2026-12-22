@@ -1,12 +1,12 @@
 {
   "name": "moscow-prioritization",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Prioritize any list of items with MoSCoW: agree the goal and capacity, sort each item into Must, Should, Could or Won't, check the plan fits, and write moscow.md.",
   "license": "MIT",
   "repository": "github:rein-lang/moscow-prioritization",
   "keywords": ["rein", "moscow", "prioritization", "backlog", "planning"],
   "files": ["**/*.rein", "scripts/", "README.md", "rein.json"],
   "engines": {
-    "rein": "^0.1.4"
+    "rein": "^0.1.39"
   }
 }

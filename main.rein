@@ -21,6 +21,7 @@ interface Progress {
  * Prioritize a list of items with MoSCoW: Must, Should, Could and
  * Won't have this time, inside one time box and one capacity.
  */
+@timeout(0)
 export default async function main({ items, folder }: Input) {
   /** How far did an earlier run get? */
   const progress: Progress = await request(`Run scripts/resume.sh
